@@ -49,4 +49,10 @@ public class ReservationController {
                 .map(r -> ResponseEntity.ok(r))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.cancelReservation(id);
+        return ResponseEntity.ok(response);
+    }
 }

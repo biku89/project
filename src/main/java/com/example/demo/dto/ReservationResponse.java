@@ -1,5 +1,7 @@
 package com.example.demo.dto;
 
+import com.example.demo.model.ReservationStatus;
+
 import java.time.LocalDateTime;
 
 public record ReservationResponse(
@@ -8,6 +10,7 @@ public record ReservationResponse(
         String customerName,
         String serviceType,
         LocalDateTime startTime,
-        LocalDateTime endTime
+        LocalDateTime endTime,
+        ReservationStatus status
 ) {
 }

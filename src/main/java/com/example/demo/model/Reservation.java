@@ -17,6 +17,8 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status;
 
     public Reservation(Long id, String serviceType, LocalDateTime startTime, LocalDateTime endTime) {
         this.id = id;
@@ -27,6 +29,14 @@ public class Reservation {
 
     public Reservation() {
 
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
     }
 
     public Customer getCustomer() {
