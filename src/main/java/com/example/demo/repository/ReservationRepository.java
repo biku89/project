@@ -20,4 +20,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                                  @Param("newEnd") LocalDateTime newEnd,
                                                  @Param("excludeId") Long excludeId);
 
+    List<Reservation> findByCustomerId(Long id);
+
 }

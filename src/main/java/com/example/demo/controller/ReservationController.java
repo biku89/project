@@ -55,4 +55,16 @@ public class ReservationController {
         ReservationResponse response = reservationService.cancelReservation(id);
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{id}/confirm")
+    public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.confirmReservation(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
+        ReservationResponse response = reservationService.completeReservation(id);
+        return ResponseEntity.ok(response);
+    }
 }

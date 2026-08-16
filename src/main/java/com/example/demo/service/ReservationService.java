@@ -13,6 +13,8 @@ import com.example.demo.repository.CustomerRepository;
 import com.example.demo.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,6 +46,13 @@ public class ReservationService {
                 .toList();
     }
 
+    public List<ReservationResponse> getReservationByCustomer(Long id) {
+        return reservationRepository.findByCustomerId(id)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     public Optional<ReservationResponse> getReservation(Long id) {
         return reservationRepository.findById(id).map(this::toResponse);
     }
@@ -70,7 +79,40 @@ public class ReservationService {
         if (reservation.getStatus() == ReservationStatus.CANCELLED || reservation.getStatus() == ReservationStatus.COMPLETED) {
             throw new InvalidReservationException("Cannot cancel a reservation with status " + reservation.getStatus());
         }
+
+        long hoursUnitStarts = Duration.between(LocalDateTime.now(), reservation.getStartTime()).toHours();
+        if (hoursUnitStarts < 24) {
+            throw new InvalidReservationException("Cannot cancel less than 24 hours before start");
+        }
+
         reservation.setStatus(ReservationStatus.CANCELLED);
+        Reservation saved = reservationRepository.save(reservation);
+        return toResponse(saved);
+    }
+
+    public ReservationResponse confirmReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ReservationNotFoundException("Reservation not found"));
+
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new InvalidReservationException("Cannot confirm reservation different than with status PENDING");
+        }
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        Reservation saved = reservationRepository.save(reservation);
+
+        return toResponse(saved);
+    }
+
+    public ReservationResponse completeReservation(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ReservationNotFoundException("Reservation not found"));
+
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new InvalidReservationException("Cannot completed reservation from different status than CONFIRMED");
+        }
+
+        reservation.setStatus(ReservationStatus.COMPLETED);
         Reservation saved = reservationRepository.save(reservation);
         return toResponse(saved);
     }
