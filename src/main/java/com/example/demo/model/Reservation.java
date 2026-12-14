@@ -1,15 +1,21 @@
 package com.example.demo.model;
 
+import com.example.demo.exception.InvalidReservationException;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 public class Reservation {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String serviceType;
     private LocalDateTime startTime;
@@ -20,74 +26,57 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private ReservationStatus status;
 
-    public Reservation(Long id, String serviceType, LocalDateTime startTime, LocalDateTime endTime) {
-        this.id = id;
+    public Reservation(
+            String serviceType,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            Customer customer
+    ) {
         this.serviceType = serviceType;
         this.startTime = startTime;
         this.endTime = endTime;
-    }
-
-    public Reservation() {
-
-    }
-
-    public ReservationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ReservationStatus status) {
-        this.status = status;
-    }
-
-    public Customer getCustomer() {
-        return customer;
-    }
-
-    public void setCustomer(Customer customer) {
         this.customer = customer;
+        this.status = ReservationStatus.PENDING;
     }
 
-    public Long getId() {
-        return id;
+    public void cancel(LocalDateTime now) {
+        if (status == ReservationStatus.CANCELLED || status == ReservationStatus.COMPLETED) {
+            throw new InvalidReservationException("Cannot cancel a reservation with status " + status);
+        }
+
+        long hoursUnitStarts = Duration.between(now, startTime).toHours();
+        if (hoursUnitStarts < 24) {
+            throw new InvalidReservationException("Cannot cancel less than 24 hours before start");
+        }
+
+        status = ReservationStatus.CANCELLED;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void confirm() {
+        if (status != ReservationStatus.PENDING) {
+            throw new InvalidReservationException("Cannot confirm reservation different than with status PENDING");
+        }
+
+        status = ReservationStatus.CONFIRMED;
     }
 
-    public String getServiceType() {
-        return serviceType;
+    public void complete() {
+        if (status != ReservationStatus.CONFIRMED) {
+            throw new InvalidReservationException("Cannot completed reservation from different status than CONFIRMED");
+        }
+
+        status = ReservationStatus.COMPLETED;
     }
 
-    public void setServiceType(String serviceType) {
+    public void updateDetails(
+            String serviceType,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            Customer customer
+    ) {
         this.serviceType = serviceType;
-    }
-
-    public LocalDateTime getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
-    }
-
-    public LocalDateTime getEndTime() {
-        return endTime;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Reservation that = (Reservation) o;
-        return Objects.equals(id, that.id) && Objects.equals(serviceType, that.serviceType) && Objects.equals(startTime, that.startTime) && Objects.equals(endTime, that.endTime) && Objects.equals(customer, that.customer);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, serviceType, startTime, endTime, customer);
-    }
-
-    public void setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
+        this.customer = customer;
     }
 }

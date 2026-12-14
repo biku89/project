@@ -8,6 +8,8 @@ public record CustomerRequest(
         @NotBlank
         String phoneNumber,
         @NotBlank
-        String  email
+        String  email,
+        @NotBlank
+        String address
 ) {
 }

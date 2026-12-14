@@ -1,7 +1,10 @@
 package com.example.demo.controller;
 
+import com.example.demo.application.reservation.*;
+import com.example.demo.controller.mapper.ReservationResponseMapper;
 import com.example.demo.dto.ReservationRequest;
 import com.example.demo.dto.ReservationResponse;
+import com.example.demo.model.Reservation;
 import com.example.demo.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -14,14 +17,32 @@ import java.util.List;
 @RequestMapping("/reservation")
 public class ReservationController {
     private final ReservationService reservationService;
+    private final CancelReservationUseCase cancelReservationUseCase;
+    private final CompleteReservationUseCase completeReservationUseCase;
+    private final ConfirmReservationUseCase confirmReservationUseCase;
+    private final ReservationResponseMapper reservationResponseMapper;
+    private final CreateReservationUseCase createReservationUseCase;
 
-    public ReservationController(ReservationService reservationService) {
+    public ReservationController(ReservationService reservationService, CancelReservationUseCase cancelReservationUseCase, CompleteReservationUseCase completeReservationUseCase, ConfirmReservationUseCase confirmReservationUseCase, ReservationResponseMapper reservationResponseMapper, CreateReservationUseCase createReservationUseCase) {
         this.reservationService = reservationService;
+        this.cancelReservationUseCase = cancelReservationUseCase;
+        this.completeReservationUseCase = completeReservationUseCase;
+        this.confirmReservationUseCase = confirmReservationUseCase;
+        this.reservationResponseMapper = reservationResponseMapper;
+        this.createReservationUseCase = createReservationUseCase;
     }
 
     @PostMapping("/create")
-    public ReservationResponse createReservation(@Valid @RequestBody ReservationRequest reservation) {
-         return reservationService.createReservation(reservation);
+    public ReservationResponse createReservation(@Valid @RequestBody ReservationRequest request) {
+        CreateReservationCommand command = new CreateReservationCommand(
+                request.customerId(),
+                request.serviceType(),
+                request.startTime(),
+                request.endTime()
+        );
+
+        Reservation reservation = createReservationUseCase.execute(command);
+        return reservationResponseMapper.toResponse(reservation);
     }
 
     @GetMapping("/get")
@@ -52,19 +73,19 @@ public class ReservationController {
 
     @PostMapping("/{id}/cancel")
     public ResponseEntity<ReservationResponse> cancelReservation(@PathVariable Long id) {
-        ReservationResponse response = reservationService.cancelReservation(id);
-        return ResponseEntity.ok(response);
+        Reservation reservation = cancelReservationUseCase.execute(id);
+        return ResponseEntity.ok(reservationResponseMapper.toResponse(reservation));
     }
 
     @PostMapping("/{id}/confirm")
     public ResponseEntity<ReservationResponse> confirmReservation(@PathVariable Long id) {
-        ReservationResponse response = reservationService.confirmReservation(id);
-        return ResponseEntity.ok(response);
+        Reservation reservation = confirmReservationUseCase.execute(id);
+        return ResponseEntity.ok(reservationResponseMapper.toResponse(reservation));
     }
 
     @PostMapping("/{id}/complete")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id) {
-        ReservationResponse response = reservationService.completeReservation(id);
-        return ResponseEntity.ok(response);
+        Reservation reservation = completeReservationUseCase.execute(id);
+        return ResponseEntity.ok(reservationResponseMapper.toResponse(reservation));
     }
 }

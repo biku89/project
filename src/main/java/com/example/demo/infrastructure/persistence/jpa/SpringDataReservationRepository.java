@@ -1,4 +1,4 @@
-package com.example.demo.repository;
+package com.example.demo.infrastructure.persistence.jpa;
 
 import com.example.demo.model.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
-public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+public interface SpringDataReservationRepository extends JpaRepository<Reservation, Long> {
     @Query("SELECT r FROM Reservation r where r.startTime < :newEnd AND r.endTime > :newStart")
     List<Reservation> findOverlapping(@Param("newStart") LocalDateTime newStart,
                                       @Param("newEnd") LocalDateTime newEnd);

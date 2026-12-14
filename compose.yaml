@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: reservation-postgres
+
+    environment:
+      POSTGRES_DB: reservation
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - reservation-postgres-data:/var/lib/postgresql
+
+volumes:
+  reservation-postgres-data:

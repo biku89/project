@@ -39,7 +39,8 @@ public class CustomerService {
                 customer.getId(),
                 customer.getName(),
                 customer.getPhoneNumber(),
-                customer.getEmail()
+                customer.getEmail(),
+                customer.getAddress()
         );
     }
 }
